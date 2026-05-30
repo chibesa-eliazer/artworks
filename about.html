@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abstract Art Gallery | About & Contact</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Global Reset & Variables --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: #121212;
+            --text-color: #ffffff;
+            --accent-color: #ff3e3e;
+            --secondary-color: #888888;
+            --nav-bg: rgba(10, 10, 10, 0.95);
+            --font-main: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            padding-top: 80px; /* Offset for fixed navigation header */
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s ease;
+        }
+
+        /* --- Header & Navigation --- */
+        .main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 4%;
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+            font-weight: 300;
+        }
+
+        .navbar ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .navbar a {
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            color: var(--secondary-color);
+        }
+
+        .navbar a:hover, 
+        .navbar a.active {
+            color: var(--text-color);
+        }
+
+        /* --- Global Layout Containers --- */
+        .section-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 5rem 4%;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 40px;
+            height: 2px;
+            background-color: var(--accent-color);
+        }
+
+        hr.divider {
+            border: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* --- About Section Styling --- */
+        .about-content p {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: #ccc;
+            margin-bottom: 1.5rem;
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .objective-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .objective-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .objective-card p {
+            font-size: 0.95rem;
+            color: var(--secondary-color);
+        }
+
+        /* --- Direct Contact Channels Layout --- */
+        .channels-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 576px) {
+            .channels-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .info-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 62, 62, 0.3);
+        }
+
+        .info-card h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 1rem;
+        }
+
+        .info-link {
+            display: inline-block;
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .info-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design Header Override */
+        @media (max-width: 768px) {
+            .navbar { display: none; }
+            .section-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo">
+            <a href="index.html">Art<span>Works</span></a>
+        </div>
+        <nav class="navbar">
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="about.html" class="active">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section-container" id="about-section">
+        <h1 class="section-title">The Platform Concept</h1>
+        <div class="about-content">
+            <p>This platform is dedicated to the exhibition, exploration, and deep appreciation of contemporary art. Our mission is to make non-representational art accessible to everyone while highlighting the complex ideas, emotions, and concepts driving modern artists.</p>
+            <p>By eliminating physical boundaries, this digital environment provides an online space where emerging and experienced artists can connect with a global audience of student researchers, creators, and art enthusiasts.</p>
+        </div>
+
+        <div class="objectives-grid">
+            <div class="objective-card">
+                <h3>Promote Art</h3>
+                <p>Advocating for the structural validity and deep emotional voice of abstract art styles globally.</p>
+            </div>
+            <div class="objective-card">
+                <h3>Empower Artists</h3>
+                <p>Offering a functional layout for professional and self-taught painters to display their creative concepts.</p>
+            </div>
+            <div class="objective-card">
+                <h3>Build Community</h3>
+                <p>Encouraging interactive connections between curious viewers and the artistic voices behind the work.</p>
+            </div>
+        </div>
+    </main>
+
+    <hr class="divider">
+
+    <section class="section-container" id="contact-section">
+        <h2 class="section-title">Get In Touch</h2>
+        
+        <div class="channels-grid">
+            <div class="info-card">
+                <h3>Direct WhatsApp</h3>
+                <p>+260 97 6470189</p>
+                <a href="https://wa.me/0976470189" target="_blank" class="info-link">Start Chat &rarr;</a>
+            </div>
+
+            <div class="info-card">
+                <h3>Email Address</h3>
+                <p>namuntalazewelanji@gmail.com</p>
+                <a href="mailto:namuntalazewelanji@gmail.com" class="info-link">Open Mailer &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

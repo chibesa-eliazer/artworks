@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abstract Art Gallery | Explore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Global Reset & Variables --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: #121212;
+            --text-color: #ffffff;
+            --accent-color: #ff3e3e;
+            --secondary-color: #888888;
+            --nav-bg: rgba(10, 10, 10, 0.95);
+            --font-main: 'Inter', sans-serif;
+            --overlay-bg: rgba(0, 0, 0, 0.9);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            padding-top: 100px; /* Offset for fixed navigation header */
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s ease;
+        }
+
+        /* --- Header & Navigation --- */
+        .main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 4%;
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+            font-weight: 300;
+        }
+
+        .navbar ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .navbar a {
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            color: var(--secondary-color);
+        }
+
+        .navbar a:hover, 
+        .navbar a.active {
+            color: var(--text-color);
+        }
+
+        /* --- Gallery Section --- */
+        .gallery-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 4%;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-header p {
+            color: var(--secondary-color);
+            font-weight: 300;
+        }
+
+        /* Responsive 4-Column CSS Grid Layout */
+        .art-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Card Elements & Hover Effects */
+        .art-card {
+            background-color: var(--card-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        border-color 0.3s ease;
+        }
+
+        .art-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 62, 62, 0.4);
+        }
+
+        .art-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 100%; /* Perfect square layout */
+            overflow: hidden;
+            background-color: #1a1a1a;
+        }
+
+        .art-image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Keeps images beautifully cropped without stretching */
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .art-card:hover .art-image-wrapper img {
+            transform: scale(1.05); /* Soft zoom inside the card on hover */
+        }
+
+        .art-info {
+            padding: 1.25rem;
+        }
+
+        .art-info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .art-info p {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+        }
+
+        /* --- Interactive Modal Lightbox Viewer --- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--overlay-bg);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: #111;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 900px;
+            width: 90%;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr; /* Split screen lightbox info panel */
+        }
+
+        .modal.open .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.25rem;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            z-index: 10;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .modal-preview {
+            width: 100%;
+            height: 500px;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Full image visible inside the lightbox frame */
+        }
+
+        .modal-details {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: #141414;
+        }
+
+        .modal-details h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .modal-details h4 {
+            color: var(--accent-color);
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-details p {
+            color: #bbb;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive Optimization */
+        @media (max-width: 768px) {
+            .navbar { display: none; }
+            .gallery-header h1 { font-size: 2rem; }
+            .modal-content { grid-template-columns: 1fr; }
+            .modal-preview { height: 300px; }
+            .modal-details { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo">
+            <a href="index.html">Art<span>Works</span></a>
+        </div>
+        <nav class="navbar">
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="gallery.html" class="active">Gallery</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="gallery-container">
+        <section class="gallery-header">
+            <h1>Thee Art</h1>
+            <p>Click on any composition to explore the structural inspiration and artistic philosophy behind it.</p>
+        </section>
+
+        <div class="art-grid" id="galleryGrid"></div>
+    </main>
+
+    <div class="modal" id="artModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-preview" id="modalPreview"></div>
+            <div class="modal-details">
+                <h2 id="modalTitle">Artwork Title</h2>
+                <h4 id="modalArtist">Artist Identity</h4>
+                <p id="modalDesc">Concept commentary loaded dynamically.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const galleryGrid = document.getElementById("galleryGrid");
+            const totalImages = 32;
+            const imgExtension = ".jpeg"; 
+
+            // Mapping dictionary containing specific artistic titles and concepts
+            const artworkDetails = {
+                1: { title: "Tulips in Crimson and Olive", desc: "A classical study of botanical form rendered on a smooth, modern oval canvas. The deep olive background isolates the rich, textured brushwork of the red and pink petals, exploring natural balance and light saturation." },
+                2: { title: "The Flamingos Silhouette", desc: "A minimalist, color-blocked interpretation of tropical wildlife. Utilizing vibrant hot pink fields, stark black monstera leaves, and clean geometric linework against a bright white background." },
+                3: { title: "Ascension of the Phoenix", desc: "An expressive high-contrast composition that blends human dance anatomy with the fluid contours of a bird in flight. Set against an absolute black background to capture powerful movement." },
+                4: { title: "Gaze of the Monochromatic Muse", desc: "A clean, modern graphic artwork exploring profile contours and negative space. Elegant, sweeping black curves seamlessly merge a woman's profile with organic swirl elements." },
+                5: { title: "The Convergence of Touch", desc: "A dramatic, minimalist exploration of connection and human intimacy. Two sharply defined white hands reach toward one another across a void of deep black space, capturing tension and vulnerability." },
+                6: { title: "The Woman in the Wide-Brimmed Hat", desc: "A minimalist illustration using subtle linework and a bold pop of color. The wide hat brim casts an abstract shadow across the eyes, leaving only a gentle facial contour and vivid red lips." },
+                7: { title: "Elegance on Horseback", desc: "A contemporary piece showcasing a sweeping sense of movement and grand scale. The flowing, layered crimson dress of the rider creates a dramatic sense of motion that contrasts with the black horse." },
+                8: { title: "Luminescent Silhouette", desc: "An innovative neon-style digital portrait that uses light tracing rather than physical forms. A soft, golden glow outlines the classic posture of an elegant woman wearing a large statement hat." },
+                9: { title: "Dreams of the Twilight Swing", desc: "A beautiful double-exposure narrative hidden inside an abstract silhouette framework. Two facing profiles create a gateway to a warm sunset beach scene with a solitary figure swinging." },
+                10: { title: "Visions of the Warm Horizon", desc: "A textured, surreal oil painting that blends a human silhouette with landscape impressionism. The rich red and amber background bleeds directly into a woman's profile filled with flying birds." },
+                11: { title: "The Gilded Crown", desc: "A minimalist silhouette portrait featuring a clean profile cast in absolute black, contrasted against an outward radiant explosion of textured gold leaf shards." },
+                12: { title: "The Golden Split", desc: "A contemporary geometric study featuring a sharp diagonal division between a dark, textured charcoal surface and clean blocks of pristine white and shimmering gold leaf." },
+                13: { title: "Silent Melancholy", desc: "A minimalist line-art illustration capturing a mood of quiet introspection and emotional stillness within a golden halo against a warm, neutral background." },
+                14: { title: "Echoes of the Face", desc: "An abstract graphic interpretation using overlapping, continuous facial profiles to create rhythmic movement that blurs the line between portraiture and textile design." },
+                15: { title: "The Golden Embrace", desc: "A high-contrast graphic silhouette highlighting human connection through intertwined figures wrapped in an embrace and gilded with textured gold leaf accents." },
+                16: { title: "Whispers of the Muse", desc: "A delicate line-art composition blending a feminine profile with blooming, gold-accented botanicals, showcasing the harmonious relationship between thought and nature." },
+                17: { title: "The Gilded Butterfly", desc: "A minimalist line drawing where a delicate profile seamlessly transforms into butterfly wings accented with gold leaf on a clean background, exploring transformation and growth." },
+                18: { title: "Botanical Solitude", desc: "A graceful single-line art composition balancing a contemplative human figure with elegant gold leaf palm fronds weaving upward along the spine." },
+                19: { title: "Harmony of the Mind", desc: "A graphic profile filled with blooming floral linework set against a brilliant gold leaf halo, symbolizing mental clarity, inner peace, and a flourishing imagination." },
+                20: { title: "Elegance in Motion", desc: "A minimalist fashion illustration using simple, sweeping continuous strokes to define a high-end posture and wide-brimmed hat, celebrating the use of negative space." },
+                21: { title: "The Golden Flow", desc: "A dynamic line-art study featuring loops of thick, textured gold foil fluidly wrapped around cascading ink lines of hair to form an eye-catching metallic contrast." },
+                22: { title: "Rhythm of the Line", desc: "A continuous line-art composition weaving a single fluid ink stroke with a bold, vertical accent of reflective gold leaf running vertically down a warm canvas." },
+                23: { title: "Serenade in the Moonlight", desc: "A vibrant illustration utilizing bold geometric color blocking to depict a performer in deep teals, blacks, and corals against a massive golden moon." },
+                24: { title: "The Radiant Crown", desc: "A striking high-contrast profile silhouette featuring hair that breaks away into glowing, golden crystalline shards against a warm amber sky." },
+                25: { title: "Flight of the Free Mind", desc: "A surreal double-exposure canvas where a woman's silhouette transforms into a flock of birds breaking into full flight across a warm, sunlit horizon." },
+                26: { title: "Contours of Grace", desc: "A minimalist continuous line drawing celebrating simplicity, elegance, and the deliberate use of negative space to construct a soft facial profile." },
+                27: { title: "The Gilded Gaze", desc: "A rich multimedia piece balancing heavily textured abstract paint layers of teal, charcoal, and cream with shimmering gold leaf accents running down a face." },
+                28: { title: "The Gilded Crown Matrix", desc: "An ethereal multimedia profile emerging from a split canvas of slate gray and cream with a dramatic burst of gold leaf detailing fracturing across the hair." },
+                29: { title: "Shattered Brilliance", desc: "A high-contrast modern artwork showing a dark portrait silhouette dramatically interrupted by cascading flakes of gold leaf and raw paint spatters." },
+                30: { title: "The Flowing Ribbon", desc: "A continuous abstract illustration weaving a single line into a profile and butterfly over a solid, warm terracotta circle that grounds the composition." },
+                31: { title: "The Modernist Split", desc: "A striking geometric color-blocked canvas balancing a black field, blush pink block, and a center line-art column over a bright yellow accent shape." },
+                32: { title: "Whispers of Gold", desc: "A quiet line-art masterpiece with delicate gold leaf leaves and vines growing softly across the eyes and hair of a meditating profile." }
+            };
+
+            // 1. GENERATE ALL 32 IMAGES DYNAMICALLY
+            for (let i = 1; i <= totalImages; i++) {
+                const imgPath = `photos/${i}${imgExtension}`;
+                
+                // Fetch details from lookup object, or apply generic structural text if an ID is missing
+                const currentData = artworkDetails[i] || {
+                    title: `Composition #${i}`,
+                    desc: `An exploration into non-objective forms, rhythm, and color balance. Piece number ${i} from the curated contemporary collection.`
+                };
+
+                // Create card wrapper
+                const card = document.createElement("div");
+                card.className = "art-card";
+                
+                // Assign dataset attributes for the lightbox modal to extract
+                card.setAttribute("data-src", imgPath);
+                card.setAttribute("data-title", currentData.title);
+                card.setAttribute("data-artist", "Gallery Collection");
+                card.setAttribute("data-desc", currentData.desc);
+
+                card.innerHTML = `
+                    <div class="art-image-wrapper">
+                        <img src="${imgPath}" alt="${currentData.title}" loading="lazy">
+                    </div>
+                    <div class="art-info">
+                        <h3>${currentData.title}</h3>
+                        <p>Gallery Collection</p>
+                    </div>
+                `;
+
+                galleryGrid.appendChild(card);
+            }
+
+            // 2. LIGHTBOX INTERACTIVITY LOGIC
+            const cards = document.querySelectorAll(".art-card");
+            const modal = document.getElementById("artModal");
+            const modalClose = document.getElementById("modalClose");
+            
+            const modalPreview = document.getElementById("modalPreview");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalArtist = document.getElementById("modalArtist");
+            const modalDesc = document.getElementById("modalDesc");
+
+            // Open Modal Handler
+            cards.forEach(card => {
+                card.addEventListener("click", () => {
+                    const imgSrc = card.getAttribute("data-src");
+                    const title = card.getAttribute("data-title");
+                    const artist = card.getAttribute("data-artist");
+                    const desc = card.getAttribute("data-desc");
+
+                    // Render elements inside lightbox shell safely
+                    modalPreview.innerHTML = `<img src="${imgSrc}" alt="${title}">`;
+                    modalTitle.textContent = title;
+                    modalArtist.textContent = artist;
+                    modalDesc.textContent = desc;
+
+                    // Transition visibility
+                    modal.classList.add("open");
+                });
+            });
+
+            // Close Modal Event Listener
+            modalClose.addEventListener("click", () => {
+                modal.classList.remove("open");
+            });
+
+            // Close Modal on clicking backdrop background overlay
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove("open");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
